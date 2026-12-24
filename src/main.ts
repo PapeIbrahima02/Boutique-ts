@@ -17,7 +17,7 @@ const listePanier = trouver<HTMLUListElement>("#lignes-panier");
 const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
-const filtreSelect = trouver<HTMLSelectElement>("#filtre-categorie");
+const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 
 
 function creerCarte(produit: Produit): HTMLElement {
@@ -48,8 +48,23 @@ function creerCarte(produit: Produit): HTMLElement {
     return carte;
 }
 
+function produitAffiches(): Produit[] {
+    const texte = champRecherche.value.trim().toLowerCase();
+    const categorie = filtreCategorie.value;
+    return catalogue.filter((p) => {
+        const bonneCategorie = categorie === "toutes" || p.categorie === categorie;
+        const bonNon = p.nom.toLowerCase().includes(texte);
+        return bonneCategorie && bonNon;
+    })
+}
+
 function afficheCatalogue(): void {     //void renvoie rien
-    zoneCatalogue.replaceChildren(...catalogue.map(creerCarte));
+    const produits = produitAffiches()
+    if(produits.length === 0) {
+        zoneCatalogue.textContent = "Aucun produit ne correspond à votre recherche.";
+        return;
+    }
+    zoneCatalogue.replaceChildren(...produits.map(creerCarte));
 }
 
 
@@ -75,6 +90,9 @@ function afficherPanier(): void {
     zoneTotal.textContent = formatPrix(totalPanier(panier));
     compteur.textContent = String(nombreArticles(panier));
 }
+
+champRecherche.addEventListener("input", afficheCatalogue);
+filtreCategorie.addEventListener("change", afficheCatalogue);
 
 afficheCatalogue();
 afficherPanier();
