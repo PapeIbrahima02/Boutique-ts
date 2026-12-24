@@ -4,6 +4,7 @@ import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier } from ".
 import "./style.css"
 import type { LignePanier, Produit } from "./types";
 
+// 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
 function trouver<T extends HTMLElement>(selecteur: string): T {
     const element = document.querySelector<T>(selecteur);
     if (!element) {
@@ -19,6 +20,8 @@ const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 
+// 2. L'état de l'application : le contenu du panier
+let panier: LignePanier[] = [];
 
 function creerCarte(produit: Produit): HTMLElement {
     const carte = document.createElement("article");
@@ -67,9 +70,7 @@ function afficheCatalogue(): void {     //void renvoie rien
     zoneCatalogue.replaceChildren(...produits.map(creerCarte));
 }
 
-
-let panier: LignePanier[] = [];
-
+// 4. Le panier
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     const li = document.createElement("li");
     li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
@@ -91,6 +92,7 @@ function afficherPanier(): void {
     compteur.textContent = String(nombreArticles(panier));
 }
 
+// 5. Les filtres : on réaffiche le catalogue à chaque saisie ou changement de catégorie
 champRecherche.addEventListener("input", afficheCatalogue);
 filtreCategorie.addEventListener("change", afficheCatalogue);
 
