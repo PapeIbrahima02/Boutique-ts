@@ -3,6 +3,7 @@ import { formatPrix } from "./outils";
 import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier } from "./panier";
 import "./style.css"
 import type { LignePanier, Produit } from "./types";
+import { quantiteDans } from "./panier";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -36,15 +37,34 @@ function creerCarte(produit: Produit): HTMLElement {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = "Ajouter au panier";
-    if (produit.stock === 0) {
+    // if (produit.stock === 0) {
+    //     btn.textContent = "Épuisé";
+    //     btn.disabled = true;
+    // } else if (produit.stock < 5) {
+    //     const reste = document.createElement("p");
+    //     reste.textContent = "Plus que 4 en stock";
+    //     carte.append(reste);
+    // }
+
+    const reste = produit.stock - quantiteDans(panier, produit.id);
+    const ligneStock = document.createElement("p");
+    if(produit.stock === 0){
+        ligneStock.textContent = "Rupture de stock";
         btn.textContent = "Épuisé";
         btn.disabled = true;
-    } else if (produit.stock < 5) {
-        const reste = document.createElement("p");
-        reste.textContent = "Plus que 4 en stock";
-        carte.append(reste);
     }
-    carte.append(titre, prix, btn);
+    else if(reste === 0){
+        ligneStock.textContent = "Tout le stock est dans votre panier";
+        btn.textContent = "Stock atteind";
+        btn.disabled = true;
+    }
+    else if(reste <= 3){
+        ligneStock.textContent = `Plus que ${reste} disponible(s)`;
+    }
+    else{
+        ligneStock.textContent = `En stock : ${reste}`;
+    }
+    carte.append(titre, prix, ligneStock, btn);
     btn.addEventListener("click", () => {
         panier = ajouterAuPanier(panier, produit);
         afficherPanier();
@@ -94,6 +114,7 @@ function afficherPanier(): void {
     compteur.textContent = String(nombreArticles(panier));
     paragrapheVide.hidden = panier.length !== 0;    //.hidden = false, on affiche / = true, on cahe
     btnVider.disabled = panier.length === 0;        //.disable = true, on grise le bouton
+    afficheCatalogue();     //affiche le catalogue à chaque changement du panier
 }
 
 // 5. Les filtres : on réaffiche le catalogue à chaque saisie ou changement de catégorie
@@ -102,10 +123,10 @@ filtreCategorie.addEventListener("change", afficheCatalogue);
 
 btnVider.addEventListener("click", () => {
     if(confirm("Vider le panier ?")) {
-        panier = [];
+        panier = [];        //On modifie le panier à un tab vide
         afficherPanier();
     }
 })
 
-afficheCatalogue();
+// afficheCatalogue();
 afficherPanier();

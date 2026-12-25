@@ -1,6 +1,9 @@
 import type { LignePanier, Produit } from "./types";
 
 export function ajouterAuPanier(panier: LignePanier[], produit: Produit): LignePanier[] {
+    if(quantiteDans(panier, produit.id) >= produit.stock) {     //Vérifier si la quantité dépasse le stock ?
+        return panier;
+    }
     const present = panier.some((ligne) => ligne.produit.id === produit.id);    //some, vérifie une condition
     if (!present) {
         return [...panier, { produit: produit, quantite: 1 }];
@@ -21,3 +24,11 @@ export function totalPanier(panier: LignePanier[]): number {
     return panier.reduce((total, ligne) => total + ligne.produit.prix * ligne.quantite, 0);
 }
 
+//Etpae 12: Respecter le stock
+export function quantiteDans(panier: LignePanier[], idProduit: number): number {
+    const ligne = panier.find((p) => p.produit.id === idProduit);       //find; renvoie le premier élément qui convient
+    if(!ligne) {
+        return 0;
+    }
+    return ligne.quantite;
+}
