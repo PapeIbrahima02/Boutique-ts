@@ -32,3 +32,10 @@ export function quantiteDans(panier: LignePanier[], idProduit: number): number {
     }
     return ligne.quantite;
 }
+
+//Etape 13
+export function changerQuantite(panier: LignePanier[], idProduit: number, ecart: number): LignePanier[] {
+    return panier
+    .map((ligne) => ligne.produit.id === idProduit ? {...ligne, quantite: Math.min(ligne.quantite + ecart, ligne.produit.stock)}: ligne)    //map, on change la quantité sans dépasser le stock
+    .filter((ligne) => ligne.quantite > 0);
+}

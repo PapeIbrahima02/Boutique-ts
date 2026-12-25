@@ -4,6 +4,7 @@ import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier } from ".
 import "./style.css"
 import type { LignePanier, Produit } from "./types";
 import { quantiteDans } from "./panier";
+import { changerQuantite } from "./panier";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -37,15 +38,6 @@ function creerCarte(produit: Produit): HTMLElement {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = "Ajouter au panier";
-    // if (produit.stock === 0) {
-    //     btn.textContent = "Épuisé";
-    //     btn.disabled = true;
-    // } else if (produit.stock < 5) {
-    //     const reste = document.createElement("p");
-    //     reste.textContent = "Plus que 4 en stock";
-    //     carte.append(reste);
-    // }
-
     const reste = produit.stock - quantiteDans(panier, produit.id);
     const ligneStock = document.createElement("p");
     if(produit.stock === 0){
@@ -92,14 +84,35 @@ function afficheCatalogue(): void {     //void renvoie rien
     zoneCatalogue.replaceChildren(...produits.map(creerCarte));
 }
 
-// 4. Le panier
+// 4. Le panier / Etape 13 (+ et -)
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
+    const btnMoyen = document.createElement("button");
+    btnMoyen.type = "button";
+    btnMoyen.textContent = "-";
+    const quantite = document.createElement("span");
+    quantite.textContent = String(ligne.quantite);
+    const btnPlus = document.createElement("button");
+    btnPlus.type = "button";
+    btnPlus.textContent = "+";
     const li = document.createElement("li");
-    li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
+    // li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = "Retirer";
-    li.append(btn);
+    li.append(btnMoyen, quantite, btnPlus, `${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`, btn);
+
+    btnMoyen.addEventListener("click", () => {
+        panier = changerQuantite(panier, ligne.produit.id, -1);     //On change la quantité de -1
+        afficherPanier();
+    })
+
+    btnPlus.disabled = ligne.quantite >= ligne.produit.stock;
+
+    btnPlus.addEventListener("click", () => {
+        panier = changerQuantite(panier, ligne.produit.id, 1);       //On change la quantité de +1
+        afficherPanier();
+    })
+
     btn.addEventListener("click", () => {
         panier = retirerDuPanier(panier, ligne.produit.id)
         afficherPanier();
