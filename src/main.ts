@@ -1,10 +1,12 @@
 import { catalogue } from "./catalogue";
-import { formatPrix } from "./outils";
+import { formatPrix, trierProduits } from "./outils";
 import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier } from "./panier";
 import "./style.css"
 import type { LignePanier, Produit } from "./types";
 import { quantiteDans } from "./panier";
 import { changerQuantite } from "./panier";
+import type { Tri } from "./types";
+import { estTri } from "./outils";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -23,6 +25,7 @@ const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 const paragrapheVide = trouver<HTMLElement>("#panier-vide");
 const btnVider = trouver<HTMLButtonElement>("#btn-vide");
+const choixTri = trouver<HTMLSelectElement>("#tri");
 
 // 2. L'état de l'application : le contenu du panier
 let panier: LignePanier[] = [];
@@ -76,7 +79,7 @@ function produitAffiches(): Produit[] {
 }
 
 function afficheCatalogue(): void {     //void renvoie rien
-    const produits = produitAffiches()
+    const produits = trierProduits(produitAffiches(), tri)
     if(produits.length === 0) {
         zoneCatalogue.textContent = "Aucun produit ne correspond à votre recherche.";
         return;
@@ -95,7 +98,6 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     btnPlus.type = "button";
     btnPlus.textContent = "+";
     const li = document.createElement("li");
-    // li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = "Retirer";
@@ -106,7 +108,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
         afficherPanier();
     })
 
-    btnPlus.disabled = ligne.quantite >= ligne.produit.stock;
+    btnPlus.disabled = ligne.quantite >= ligne.produit.stock;       //Si quantité > au stoch, on grise le btn
 
     btnPlus.addEventListener("click", () => {
         panier = changerQuantite(panier, ligne.produit.id, 1);       //On change la quantité de +1
@@ -139,7 +141,15 @@ btnVider.addEventListener("click", () => {
         panier = [];        //On modifie le panier à un tab vide
         afficherPanier();
     }
-})
+});
 
-// afficheCatalogue();
+//Etape 14 : Trier le catalogue
+let tri : Tri = "aucun";
+choixTri.addEventListener("change", () => {
+    if(estTri(choixTri.value)){
+        tri = choixTri.value;
+        afficheCatalogue();
+    }
+});
+
 afficherPanier();
