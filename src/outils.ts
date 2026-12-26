@@ -1,5 +1,3 @@
-import { catalogue } from "./catalogue";
-import { quantiteDans } from "./panier";
 import type { Tri } from "./types";
 import type { Produit } from "./types";
 import type { LignePanier } from "./types";

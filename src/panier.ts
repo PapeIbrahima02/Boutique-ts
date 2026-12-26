@@ -1,4 +1,3 @@
-import { formatPrix } from "./outils";
 import type { LignePanier, Produit } from "./types";
 import type { Resume } from "./types";
 

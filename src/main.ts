@@ -1,6 +1,6 @@
 import { catalogue } from "./catalogue";
 import { formatPrix, panierVersTexte, trierProduits } from "./outils";
-import { ajouterAuPanier, codeValide, nombreArticles, resumeCommande, retirerDuPanier, totalPanier } from "./panier";
+import { ajouterAuPanier, codeValide, nombreArticles, resumeCommande, retirerDuPanier } from "./panier";
 import "./style.css"
 import type { LignePanier, Produit } from "./types";
 import { quantiteDans } from "./panier";
