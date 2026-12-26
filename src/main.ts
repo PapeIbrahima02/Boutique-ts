@@ -1,6 +1,6 @@
 import { catalogue } from "./catalogue";
 import { formatPrix, trierProduits } from "./outils";
-import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier } from "./panier";
+import { ajouterAuPanier, codeValide, nombreArticles, resumeCommande, retirerDuPanier, totalPanier } from "./panier";
 import "./style.css"
 import type { LignePanier, Produit } from "./types";
 import { quantiteDans } from "./panier";
@@ -26,9 +26,17 @@ const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 const paragrapheVide = trouver<HTMLElement>("#panier-vide");
 const btnVider = trouver<HTMLButtonElement>("#btn-vide");
 const choixTri = trouver<HTMLSelectElement>("#tri");
+const formulaire = trouver<HTMLFormElement>("#form-promo");
+const champ = trouver<HTMLInputElement>("#code");
+const zoneMessage = trouver<HTMLElement>("#message-promo")
+const zoneSousTotal = trouver<HTMLElement>("#sous-total");
+const zoneRemise = trouver<HTMLElement>("#remise");
+const zoneLivraison = trouver<HTMLElement>("#livraison");
 
 // 2. L'état de l'application : le contenu du panier
 let panier: LignePanier[] = [];
+
+let code = "";
 
 function creerCarte(produit: Produit): HTMLElement {
     const carte = document.createElement("article");
@@ -125,7 +133,13 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
 function afficherPanier(): void {
     listePanier.replaceChildren(...panier.map(creerLignePanier));
-    zoneTotal.textContent = formatPrix(totalPanier(panier));
+    // zoneTotal.textContent = formatPrix(totalPanier(panier));
+    const resume = resumeCommande(panier, code);
+    zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+    zoneRemise.textContent = String(resume.remise);
+    zoneLivraison.textContent = resume.livraison === 0 ? "Offerte": String(resume.livraison);
+    zoneTotal.textContent = String(resume.total);
+
     compteur.textContent = String(nombreArticles(panier));
     paragrapheVide.hidden = panier.length !== 0;    //.hidden = false, on affiche / = true, on cahe
     btnVider.disabled = panier.length === 0;        //.disable = true, on grise le bouton
@@ -151,5 +165,14 @@ choixTri.addEventListener("change", () => {
         afficheCatalogue();
     }
 });
+
+//Etape 15: L'envoi du formulaire
+formulaire.addEventListener("submit", (e) => {
+    e.preventDefault();
+    code = champ.value;     // empêche la page de se recharger
+    zoneMessage.textContent = codeValide(code) ? "Code TERANGA10 appliqué : 10% de remise.": "Code inconnu !";
+
+    afficherPanier();       // Mettre la page à jour
+})
 
 afficherPanier();

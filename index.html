@@ -40,7 +40,18 @@
     <aside class="panier">
       <h2>Mon panier</h2>
       <ul id="lignes-panier"></ul>
-      <p class="total">Total : <strong id="total">0 F CFA</strong></p>
+
+      <form id="form-promo">
+        <label for="code">Code promo</label>
+        <input id="code" type="text">
+        <button type="submit">Appliquer</button>
+      </form>
+      <p id="message-promo"></p>
+      <p>Sous-total : <span id="sous-total"></span></p>
+      <p>Remise : <span id="remise"></span></p>
+      <p>Livraison : <span id="livraison"></span></p>
+      <p class="total">Total : <strong id="total"></strong></p>
+
       <p id="panier-vide">Votre panier est vide</p>
       <button id="btn-vide" type="button">Vider</button>
     </aside>
