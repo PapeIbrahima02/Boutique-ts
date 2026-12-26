@@ -1,5 +1,5 @@
 import { catalogue } from "./catalogue";
-import { formatPrix, trierProduits } from "./outils";
+import { formatPrix, panierVersTexte, trierProduits } from "./outils";
 import { ajouterAuPanier, codeValide, nombreArticles, resumeCommande, retirerDuPanier, totalPanier } from "./panier";
 import "./style.css"
 import type { LignePanier, Produit } from "./types";
@@ -7,6 +7,7 @@ import { quantiteDans } from "./panier";
 import { changerQuantite } from "./panier";
 import type { Tri } from "./types";
 import { estTri } from "./outils";
+import { texteVersPanier } from "./outils";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -34,7 +35,7 @@ const zoneRemise = trouver<HTMLElement>("#remise");
 const zoneLivraison = trouver<HTMLElement>("#livraison");
 
 // 2. L'état de l'application : le contenu du panier
-let panier: LignePanier[] = [];
+let panier: LignePanier[] = texteVersPanier(localStorage.getItem("boutique-panier"), catalogue);
 
 let code = "";
 
@@ -133,17 +134,17 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
 function afficherPanier(): void {
     listePanier.replaceChildren(...panier.map(creerLignePanier));
-    // zoneTotal.textContent = formatPrix(totalPanier(panier));
     const resume = resumeCommande(panier, code);
     zoneSousTotal.textContent = formatPrix(resume.sousTotal);
     zoneRemise.textContent = String(resume.remise);
     zoneLivraison.textContent = resume.livraison === 0 ? "Offerte": String(resume.livraison);
     zoneTotal.textContent = String(resume.total);
-
     compteur.textContent = String(nombreArticles(panier));
     paragrapheVide.hidden = panier.length !== 0;    //.hidden = false, on affiche / = true, on cahe
     btnVider.disabled = panier.length === 0;        //.disable = true, on grise le bouton
     afficheCatalogue();     //affiche le catalogue à chaque changement du panier
+
+    localStorage.setItem("Boutique-panier", panierVersTexte(panier));
 }
 
 // 5. Les filtres : on réaffiche le catalogue à chaque saisie ou changement de catégorie
